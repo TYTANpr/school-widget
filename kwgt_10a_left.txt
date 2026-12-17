@@ -6,4 +6,4 @@
 [b][c=#FF6CD4FF]4[/c][/b]  [c=#FFFFFFFF]Геометрия[/c]
 [b][c=#FF6CD4FF]5[/c][/b]  [c=#FFFFFFFF]Ин. яз[/c]
 [b][c=#FF6CD4FF]6[/c][/b]  [c=#FFFFFFFF]Вер. и стат.[/c]
-[b][c=#FF6CD4FF]7[/c][/b]  [c=#FFFFFFFF]Лит-ра[/c]
+[b][c=#FFFF7B7B]7  ❌ УРОК СНЯТ[/c][/b]
