@@ -2,7 +2,7 @@
 
 [b][c=#FF6CD4FF]1[/c][/b]  [c=#FFFFFFFF]Информ.[/c]
 [b][c=#FF6CD4FF]2[/c][/b]  [c=#FFFFFFFF]Рус. яз[/c]
-[b][c=#FFFFD54F]3  ⚡ русский[/c][/b]
+[b][c=#FF6CD4FF]3[/c][/b]  [c=#FFFFFFFF]География[/c]
 [b][c=#FF6CD4FF]4[/c][/b]  [c=#FFFFFFFF]Химия[/c]
 [b][c=#FF6CD4FF]5[/c][/b]  [c=#FFFFFFFF]Информ.[/c]
 [b][c=#FF6CD4FF]6[/c][/b]  [c=#FFFFFFFF]Физика[/c]
