@@ -5,6 +5,6 @@
 [b][c=#FF6CD4FF]3[/c][/b]  [c=#FFFFFFFF]ИП[/c]
 [b][c=#FF6CD4FF]4[/c][/b]  [c=#FFFFFFFF]Лит-ра[/c]
 [b][c=#FF6CD4FF]5[/c][/b]  [c=#FFFFFFFF]Физика[/c]
-[b][c=#FF6CD4FF]6[/c][/b]  [c=#FFFFFFFF]История[/c]
+[b][c=#FFFFD54F]6  ⚡ Физ-ра[/c][/b]
 [b][c=#FFFFD54F]7  ⚡ ну там вроде[/c][/b]
 [b][c=#FFFFD54F]8  ⚡ снежинки какие то[/c][/b]
