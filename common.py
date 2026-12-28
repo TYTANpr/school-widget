@@ -112,9 +112,38 @@ CLASS_PATTERNS = {
 }
 
 
+# Периоды каникул: ((start_month, start_day), (end_month, end_day), название)
+# Поддерживает переход через Новый год (например, с 31.12 по 09.01 включительно).
+HOLIDAY_PERIODS = (
+    ((12, 31), (1, 9), "Новогодние каникулы"),
+)
+
+
 def get_now_msk():
     """Возвращает текущее время по Москве (naive datetime для совместимости)."""
     return datetime.now(_MSK_TZ).replace(tzinfo=None)
+
+
+def get_holiday_info(dt):
+    """Если дата входит в период каникул, возвращает (name, start_dt, end_dt), иначе None."""
+    md = (dt.month, dt.day)
+    for start_md, end_md, name in HOLIDAY_PERIODS:
+        if start_md <= end_md:
+            if start_md <= md <= end_md:
+                start_dt = datetime(dt.year, start_md[0], start_md[1])
+                end_dt = datetime(dt.year, end_md[0], end_md[1])
+                return name, start_dt, end_dt
+        else:
+            # Переход через Новый год (например, 31.12 .. 09.01)
+            if md >= start_md:
+                start_dt = datetime(dt.year, start_md[0], start_md[1])
+                end_dt = datetime(dt.year + 1, end_md[0], end_md[1])
+                return name, start_dt, end_dt
+            if md <= end_md:
+                start_dt = datetime(dt.year - 1, start_md[0], start_md[1])
+                end_dt = datetime(dt.year, end_md[0], end_md[1])
+                return name, start_dt, end_dt
+    return None
 
 
 def get_next_school_dt(now_msk):
@@ -514,3 +543,13 @@ def format_widget_lines(class_label, target_title, base, day_changes, all_nums):
             r_disp = room if room else "---"
             lines.append(f"{num} | {r_disp} | {sub}")
     return lines
+
+
+def format_holiday_widget_lines(class_label, holiday_info):
+    name, start_dt, end_dt = holiday_info
+    period = f"{start_dt.strftime('%d.%m')} – {end_dt.strftime('%d.%m')}"
+    return [
+        f"{class_label} • Каникулы",
+        f"🎄 {name}",
+        f"{period} • отдыхаем!",
+    ]

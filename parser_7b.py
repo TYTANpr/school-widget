@@ -3,7 +3,9 @@ import os
 from common import (
     fetch_all_changes,
     format_day_title,
+    format_holiday_widget_lines,
     format_widget_lines,
+    get_holiday_info,
     get_next_school_dt,
     get_now_msk,
     resolve_day_data,
@@ -39,6 +41,14 @@ BASE_SCHEDULE_7B = {
 def run_7b(changes_by_day=None, site_error=False, now_msk=None):
     if now_msk is None:
         now_msk = get_now_msk()
+
+    holiday_today = get_holiday_info(now_msk)
+    if holiday_today is not None:
+        lines = format_holiday_widget_lines("7Б", holiday_today)
+        with open("today_7b.txt", "w", encoding="utf-8") as f:
+            f.write("\n".join(lines))
+        return
+
     if changes_by_day is None:
         all_changes, site_error = fetch_all_changes(("7b",), timeout=20)
         changes_by_day = all_changes["7b"]
@@ -51,6 +61,13 @@ def run_7b(changes_by_day=None, site_error=False, now_msk=None):
         target_dt = get_next_school_dt(now_msk)
     else:
         target_dt = now_msk
+
+    holiday_target = get_holiday_info(target_dt)
+    if holiday_target is not None:
+        lines = format_holiday_widget_lines("7Б", holiday_target)
+        with open("today_7b.txt", "w", encoding="utf-8") as f:
+            f.write("\n".join(lines))
+        return
 
     target_title = format_day_title(target_dt)
     day_changes, base, all_nums, _, _ = resolve_day_data(target_dt, changes_by_day, BASE_SCHEDULE_7B)

@@ -5,11 +5,14 @@ import os
 import requests
 
 from common import (
+    MONTHS_RU,
     URL,
     clean_subj,
     fetch_all_changes,
     format_day_title,
+    format_holiday_widget_lines,
     format_widget_lines,
+    get_holiday_info,
     get_manual_for_day,
     get_next_school_dt,
     get_now_msk,
@@ -274,9 +277,71 @@ def build_signature(target_title, day_changes):
     return f"{target_title}_{normalized}"
 
 
+def build_holiday_kwgt_lines(holiday_info):
+    name, _, end_dt = holiday_info
+    kwgt_left = [
+        "[b][c=#FF60CDFF]10А • Каникулы[/c][/b]\n",
+        f"[b][c=#FF6CD4FF]🎄 {name}[/c][/b]",
+        f"[c=#FFFFFFFF]До {end_dt.day} {MONTHS_RU[end_dt.month]} включительно[/c]",
+    ]
+    kwgt_right = ["[b] [/b]\n", "[c=#FFB0B0B0]---[/c]"]
+    return kwgt_left, kwgt_right
+
+
+def build_holiday_telegram_message(holiday_info):
+    name, start_dt, end_dt = holiday_info
+    start_str = f"{start_dt.day} {MONTHS_RU[start_dt.month]}"
+    end_str = f"{end_dt.day} {MONTHS_RU[end_dt.month]}"
+    return (
+        f"🎄 <b>{escape(name)} (10А)</b>\n"
+        f"📅 С <b>{escape(start_str)}</b> по <b>{escape(end_str)}</b> включительно.\n\n"
+        "Отдыхаем от уроков! Уведомления возобновятся перед началом учёбы."
+    )
+
+
+def _handle_holiday_10a(holiday_info, now_msk):
+    name, start_dt, end_dt = holiday_info
+    widget_lines = format_holiday_widget_lines("10А", holiday_info)
+    kwgt_left, kwgt_right = build_holiday_kwgt_lines(holiday_info)
+    with open("today_10a.txt", "w", encoding="utf-8") as f:
+        f.write("\n".join(widget_lines))
+    with open("kwgt_10a_left.txt", "w", encoding="utf-8") as f:
+        f.write("\n".join(kwgt_left))
+    with open("kwgt_10a_right.txt", "w", encoding="utf-8") as f:
+        f.write("\n".join(kwgt_right))
+
+    config = TelegramConfig.from_env()
+    current_sig = f"HOLIDAY_{name}_{start_dt.strftime('%Y-%m-%d')}_{end_dt.strftime('%Y-%m-%d')}"
+    last_sig = ""
+    if os.path.exists("last_changes_10a.txt"):
+        with open("last_changes_10a.txt", "r", encoding="utf-8") as f:
+            last_sig = f.read().strip()
+
+    if not config.debug_mode and current_sig == last_sig:
+        print(f"ℹ️ Режим каникул ({name}) уже активен.")
+        return
+
+    message = build_holiday_telegram_message(holiday_info)
+    mode_tag = " [DEBUG]" if config.debug_mode else ""
+    print(f"🎄 Отправка уведомления о каникулах{mode_tag}: {name}...")
+    target_date_key = now_msk.strftime("%Y-%m-%d")
+    with requests.Session() as session:
+        success = send_telegram_alert(session, config, message, target_date_key)
+        if success and not config.debug_mode:
+            with open("last_changes_10a.txt", "w", encoding="utf-8") as f:
+                f.write(current_sig)
+
+
 def run_10a(changes_by_day=None, site_error=False, now_msk=None, manual_store=None):
     if now_msk is None:
         now_msk = get_now_msk()
+
+    # Если сегодня уже каникулы — сразу включаем режим каникул, не дёргая сайт
+    holiday_today = get_holiday_info(now_msk)
+    if holiday_today is not None:
+        _handle_holiday_10a(holiday_today, now_msk)
+        return
+
     if changes_by_day is None:
         all_changes, site_error = fetch_all_changes(("10a",))
         changes_by_day = all_changes["10a"]
@@ -286,6 +351,13 @@ def run_10a(changes_by_day=None, site_error=False, now_msk=None, manual_store=No
     target_dt, (day_changes, base, all_nums, _, end_time_str) = choose_target_day(
         now_msk, changes_by_day, manual_store
     )
+
+    # Если после уроков переключились на первый день каникул (например, 30.12 -> 31.12)
+    holiday_target = get_holiday_info(target_dt)
+    if holiday_target is not None:
+        _handle_holiday_10a(holiday_target, target_dt)
+        return
+
     target_title = format_day_title(target_dt)
 
     # При временном сбое сайта сохраняем существующие виджет-файлы (чтобы не затереть замены базой)
