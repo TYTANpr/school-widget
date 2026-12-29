@@ -1,9 +1,3 @@
 [b] [/b]
 
-[c=#FFB0B0B0]102[/c]
-[c=#FFB0B0B0]301[/c]
-[c=#FFB0B0B0]317[/c]
-[c=#FFB0B0B0]307[/c]
-[c=#FFB0B0B0]307[/c]
-[c=#FFB0B0B0]102[/c]
-[c=#FFB0B0B0]102[/c]
+[c=#FFB0B0B0]---[/c]
